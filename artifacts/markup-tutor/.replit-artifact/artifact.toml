@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MarkUp AI Tutor"
+version = "1.0.0"
+id = "artifacts/markup-tutor"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26003
+
+[services.development]
+run = "pnpm --filter @workspace/markup-tutor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/markup-tutor", "run", "build" ]
+publicDir = "artifacts/markup-tutor/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26003"
+BASE_PATH = "/"

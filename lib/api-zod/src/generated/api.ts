@@ -14,3 +14,113 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all tutor conversations
+ */
+export const ListTutorConversationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  subject: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListTutorConversationsResponse = zod.array(
+  ListTutorConversationsResponseItem,
+);
+
+/**
+ * @summary Create a new tutor conversation
+ */
+export const CreateTutorConversationBody = zod.object({
+  title: zod.string(),
+  subject: zod.string(),
+});
+
+/**
+ * @summary Get conversation with messages
+ */
+export const GetTutorConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTutorConversationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  subject: zod.string(),
+  createdAt: zod.coerce.date(),
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      conversationId: zod.number(),
+      role: zod.string(),
+      content: zod.string(),
+      phase: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteTutorConversationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List messages in a conversation
+ */
+export const ListTutorMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListTutorMessagesResponseItem = zod.object({
+  id: zod.number(),
+  conversationId: zod.number(),
+  role: zod.string(),
+  content: zod.string(),
+  phase: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListTutorMessagesResponse = zod.array(
+  ListTutorMessagesResponseItem,
+);
+
+/**
+ * @summary Send a message and receive a streaming AI tutor response
+ */
+export const SendTutorMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendTutorMessageBody = zod.object({
+  content: zod.string(),
+  imageBase64: zod.string().nullish(),
+});
+
+/**
+ * @summary List available Class 10 subjects
+ */
+export const ListTutorSubjectsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  icon: zod.string(),
+});
+export const ListTutorSubjectsResponse = zod.array(
+  ListTutorSubjectsResponseItem,
+);
+
+/**
+ * @summary Get random exam tips for Class 10 students
+ */
+export const GetTutorExamTipsQueryParams = zod.object({
+  subject: zod.coerce.string().optional(),
+});
+
+export const GetTutorExamTipsResponseItem = zod.object({
+  id: zod.number(),
+  subject: zod.string(),
+  tip: zod.string(),
+  category: zod.string(),
+});
+export const GetTutorExamTipsResponse = zod.array(GetTutorExamTipsResponseItem);

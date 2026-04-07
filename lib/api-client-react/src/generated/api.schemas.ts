@@ -8,3 +8,60 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface TutorConversation {
+  id: number;
+  title: string;
+  subject: string;
+  createdAt: string;
+}
+
+export interface TutorMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  /** @nullable */
+  phase?: string | null;
+  createdAt: string;
+}
+
+export interface CreateTutorConversationBody {
+  title: string;
+  subject: string;
+}
+
+export interface SendTutorMessageBody {
+  content: string;
+  /** @nullable */
+  imageBase64?: string | null;
+}
+
+export interface TutorConversationWithMessages {
+  id: number;
+  title: string;
+  subject: string;
+  createdAt: string;
+  messages: TutorMessage[];
+}
+
+export interface TutorSubject {
+  id: string;
+  name: string;
+  icon: string;
+}
+
+export interface TutorExamTip {
+  id: number;
+  subject: string;
+  tip: string;
+  category: string;
+}
+
+export interface TutorError {
+  error: string;
+}
+
+export type GetTutorExamTipsParams = {
+  subject?: string;
+};

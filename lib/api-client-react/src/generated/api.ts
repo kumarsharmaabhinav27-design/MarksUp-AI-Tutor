@@ -5,18 +5,32 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateTutorConversationBody,
+  GetTutorExamTipsParams,
+  HealthStatus,
+  SendTutorMessageBody,
+  TutorConversation,
+  TutorConversationWithMessages,
+  TutorError,
+  TutorExamTip,
+  TutorMessage,
+  TutorSubject,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +106,690 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all tutor conversations
+ */
+export const getListTutorConversationsUrl = () => {
+  return `/api/tutor/conversations`;
+};
+
+export const listTutorConversations = async (
+  options?: RequestInit,
+): Promise<TutorConversation[]> => {
+  return customFetch<TutorConversation[]>(getListTutorConversationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTutorConversationsQueryKey = () => {
+  return [`/api/tutor/conversations`] as const;
+};
+
+export const getListTutorConversationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTutorConversations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorConversations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListTutorConversationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTutorConversations>>
+  > = ({ signal }) => listTutorConversations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorConversations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTutorConversationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTutorConversations>>
+>;
+export type ListTutorConversationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all tutor conversations
+ */
+
+export function useListTutorConversations<
+  TData = Awaited<ReturnType<typeof listTutorConversations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorConversations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTutorConversationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new tutor conversation
+ */
+export const getCreateTutorConversationUrl = () => {
+  return `/api/tutor/conversations`;
+};
+
+export const createTutorConversation = async (
+  createTutorConversationBody: CreateTutorConversationBody,
+  options?: RequestInit,
+): Promise<TutorConversation> => {
+  return customFetch<TutorConversation>(getCreateTutorConversationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTutorConversationBody),
+  });
+};
+
+export const getCreateTutorConversationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTutorConversation>>,
+    TError,
+    { data: BodyType<CreateTutorConversationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTutorConversation>>,
+  TError,
+  { data: BodyType<CreateTutorConversationBody> },
+  TContext
+> => {
+  const mutationKey = ["createTutorConversation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTutorConversation>>,
+    { data: BodyType<CreateTutorConversationBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createTutorConversation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTutorConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTutorConversation>>
+>;
+export type CreateTutorConversationMutationBody =
+  BodyType<CreateTutorConversationBody>;
+export type CreateTutorConversationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new tutor conversation
+ */
+export const useCreateTutorConversation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTutorConversation>>,
+    TError,
+    { data: BodyType<CreateTutorConversationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTutorConversation>>,
+  TError,
+  { data: BodyType<CreateTutorConversationBody> },
+  TContext
+> => {
+  return useMutation(getCreateTutorConversationMutationOptions(options));
+};
+
+/**
+ * @summary Get conversation with messages
+ */
+export const getGetTutorConversationUrl = (id: number) => {
+  return `/api/tutor/conversations/${id}`;
+};
+
+export const getTutorConversation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<TutorConversationWithMessages> => {
+  return customFetch<TutorConversationWithMessages>(
+    getGetTutorConversationUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetTutorConversationQueryKey = (id: number) => {
+  return [`/api/tutor/conversations/${id}`] as const;
+};
+
+export const getGetTutorConversationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTutorConversation>>,
+  TError = ErrorType<TutorError>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTutorConversation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetTutorConversationQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTutorConversation>>
+  > = ({ signal }) => getTutorConversation(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTutorConversation>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTutorConversationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTutorConversation>>
+>;
+export type GetTutorConversationQueryError = ErrorType<TutorError>;
+
+/**
+ * @summary Get conversation with messages
+ */
+
+export function useGetTutorConversation<
+  TData = Awaited<ReturnType<typeof getTutorConversation>>,
+  TError = ErrorType<TutorError>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTutorConversation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTutorConversationQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a conversation
+ */
+export const getDeleteTutorConversationUrl = (id: number) => {
+  return `/api/tutor/conversations/${id}`;
+};
+
+export const deleteTutorConversation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteTutorConversationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteTutorConversationMutationOptions = <
+  TError = ErrorType<TutorError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTutorConversation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTutorConversation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteTutorConversation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTutorConversation>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteTutorConversation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteTutorConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTutorConversation>>
+>;
+
+export type DeleteTutorConversationMutationError = ErrorType<TutorError>;
+
+/**
+ * @summary Delete a conversation
+ */
+export const useDeleteTutorConversation = <
+  TError = ErrorType<TutorError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTutorConversation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTutorConversation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteTutorConversationMutationOptions(options));
+};
+
+/**
+ * @summary List messages in a conversation
+ */
+export const getListTutorMessagesUrl = (id: number) => {
+  return `/api/tutor/conversations/${id}/messages`;
+};
+
+export const listTutorMessages = async (
+  id: number,
+  options?: RequestInit,
+): Promise<TutorMessage[]> => {
+  return customFetch<TutorMessage[]>(getListTutorMessagesUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTutorMessagesQueryKey = (id: number) => {
+  return [`/api/tutor/conversations/${id}/messages`] as const;
+};
+
+export const getListTutorMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTutorMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTutorMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTutorMessagesQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTutorMessages>>
+  > = ({ signal }) => listTutorMessages(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorMessages>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTutorMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTutorMessages>>
+>;
+export type ListTutorMessagesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List messages in a conversation
+ */
+
+export function useListTutorMessages<
+  TData = Awaited<ReturnType<typeof listTutorMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTutorMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTutorMessagesQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Send a message and receive a streaming AI tutor response
+ */
+export const getSendTutorMessageUrl = (id: number) => {
+  return `/api/tutor/conversations/${id}/messages`;
+};
+
+export const sendTutorMessage = async (
+  id: number,
+  sendTutorMessageBody: SendTutorMessageBody,
+  options?: RequestInit,
+): Promise<unknown> => {
+  return customFetch<unknown>(getSendTutorMessageUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendTutorMessageBody),
+  });
+};
+
+export const getSendTutorMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendTutorMessage>>,
+    TError,
+    { id: number; data: BodyType<SendTutorMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendTutorMessage>>,
+  TError,
+  { id: number; data: BodyType<SendTutorMessageBody> },
+  TContext
+> => {
+  const mutationKey = ["sendTutorMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendTutorMessage>>,
+    { id: number; data: BodyType<SendTutorMessageBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return sendTutorMessage(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendTutorMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendTutorMessage>>
+>;
+export type SendTutorMessageMutationBody = BodyType<SendTutorMessageBody>;
+export type SendTutorMessageMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Send a message and receive a streaming AI tutor response
+ */
+export const useSendTutorMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendTutorMessage>>,
+    TError,
+    { id: number; data: BodyType<SendTutorMessageBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendTutorMessage>>,
+  TError,
+  { id: number; data: BodyType<SendTutorMessageBody> },
+  TContext
+> => {
+  return useMutation(getSendTutorMessageMutationOptions(options));
+};
+
+/**
+ * @summary List available Class 10 subjects
+ */
+export const getListTutorSubjectsUrl = () => {
+  return `/api/tutor/subjects`;
+};
+
+export const listTutorSubjects = async (
+  options?: RequestInit,
+): Promise<TutorSubject[]> => {
+  return customFetch<TutorSubject[]>(getListTutorSubjectsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTutorSubjectsQueryKey = () => {
+  return [`/api/tutor/subjects`] as const;
+};
+
+export const getListTutorSubjectsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTutorSubjects>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorSubjects>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTutorSubjectsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTutorSubjects>>
+  > = ({ signal }) => listTutorSubjects({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorSubjects>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTutorSubjectsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTutorSubjects>>
+>;
+export type ListTutorSubjectsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List available Class 10 subjects
+ */
+
+export function useListTutorSubjects<
+  TData = Awaited<ReturnType<typeof listTutorSubjects>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTutorSubjects>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTutorSubjectsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get random exam tips for Class 10 students
+ */
+export const getGetTutorExamTipsUrl = (params?: GetTutorExamTipsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/tutor/exam-tips?${stringifiedParams}`
+    : `/api/tutor/exam-tips`;
+};
+
+export const getTutorExamTips = async (
+  params?: GetTutorExamTipsParams,
+  options?: RequestInit,
+): Promise<TutorExamTip[]> => {
+  return customFetch<TutorExamTip[]>(getGetTutorExamTipsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTutorExamTipsQueryKey = (
+  params?: GetTutorExamTipsParams,
+) => {
+  return [`/api/tutor/exam-tips`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetTutorExamTipsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTutorExamTips>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTutorExamTipsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTutorExamTips>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetTutorExamTipsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTutorExamTips>>
+  > = ({ signal }) => getTutorExamTips(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTutorExamTips>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTutorExamTipsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTutorExamTips>>
+>;
+export type GetTutorExamTipsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get random exam tips for Class 10 students
+ */
+
+export function useGetTutorExamTips<
+  TData = Awaited<ReturnType<typeof getTutorExamTips>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTutorExamTipsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTutorExamTips>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTutorExamTipsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

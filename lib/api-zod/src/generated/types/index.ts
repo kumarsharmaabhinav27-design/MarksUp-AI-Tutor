@@ -6,4 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createTutorConversationBody";
+export * from "./getTutorExamTipsParams";
 export * from "./healthStatus";
+export * from "./sendTutorMessageBody";
+export * from "./tutorConversation";
+export * from "./tutorConversationWithMessages";
+export * from "./tutorError";
+export * from "./tutorExamTip";
+export * from "./tutorMessage";
+export * from "./tutorSubject";
