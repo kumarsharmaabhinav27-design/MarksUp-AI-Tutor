@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  BookOpen,
   MessageSquare,
   Plus,
   Trash2,
   Menu,
-  ChevronRight,
 } from "lucide-react";
 import {
   useListTutorConversations,
@@ -31,10 +29,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Nav */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-background flex items-center px-4 z-50 justify-between">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-white flex items-center px-4 z-50 justify-between">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-primary" />
-          <span className="font-serif font-bold text-lg">MarkUp Tutor</span>
+          <img src="/logo.png" alt="MarkUp" className="w-7 h-7 object-contain" />
+          <span className="font-bold text-lg text-[#0c2a5e]">MarkUp Tutor</span>
         </div>
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
@@ -90,13 +88,11 @@ function SidebarContent({
       <div className="p-4 border-b border-border/50">
         <Link
           href="/"
-          className="flex items-center gap-2 mb-6"
+          className="flex items-center gap-3 mb-6"
           onClick={onNavigate}
         >
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-sm">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <span className="font-serif font-bold text-xl tracking-tight">
+          <img src="/logo.png" alt="MarkUp" className="w-10 h-10 object-contain" />
+          <span className="font-bold text-xl text-[#0c2a5e] tracking-tight">
             MarkUp Tutor
           </span>
         </Link>
@@ -158,6 +154,12 @@ function SidebarContent({
           </div>
         </div>
       </ScrollArea>
+
+      <div className="p-4 border-t border-border/50 text-center">
+        <p className="text-xs text-muted-foreground font-medium tracking-wide">
+          By Abhinav
+        </p>
+      </div>
     </div>
   );
 }

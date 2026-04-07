@@ -101,7 +101,7 @@ export default function Home() {
 
             <div className="space-y-6">
               <h2 className="text-xl font-semibold flex items-center gap-2">
-                <Lightbulb className="w-5 h-5 text-amber-500" />
+                <Lightbulb className="w-5 h-5 text-primary" />
                 Exam Tips
               </h2>
               
@@ -112,11 +112,11 @@ export default function Home() {
                   ))
                 ) : (
                   tips?.slice(0, 3).map((tip) => (
-                    <Card key={tip.id} className="p-4 bg-gradient-to-br from-amber-50/50 to-orange-50/50 dark:from-amber-950/20 dark:to-orange-950/20 border-amber-200/50 dark:border-amber-900/50 shadow-sm">
+                    <Card key={tip.id} className="p-4 bg-gradient-to-br from-green-50/50 to-emerald-50/50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200/50 dark:border-green-900/50 shadow-sm">
                       <div className="flex items-start gap-3">
-                        <Sparkles className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                        <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-500 block mb-1">
+                          <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-primary block mb-1">
                             {tip.category} • {tip.subject}
                           </span>
                           <p className="text-sm text-foreground/90 leading-relaxed">

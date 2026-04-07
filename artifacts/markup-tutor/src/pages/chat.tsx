@@ -190,10 +190,10 @@ function MessageBubble({
     title = "Process Hint";
     iconColor = "text-blue-500";
   } else if (msg.phase === "secret") {
-    cardStyle = "bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900";
+    cardStyle = "bg-yellow-50/50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900";
     Icon = AlertTriangle;
     title = "Examiner Secret";
-    iconColor = "text-amber-500";
+    iconColor = "text-yellow-600";
   } else if (msg.phase === "solution") {
     cardStyle = "bg-card border-l-4 border-l-green-500 border-y border-r border-border shadow-sm";
     Icon = BookOpenCheck;
