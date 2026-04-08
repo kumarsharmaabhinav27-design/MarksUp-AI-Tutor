@@ -45,7 +45,8 @@ Important rules:
 - Speak in active voice. Avoid passive, textbook-style language.
 - No filler phrases like "Great question!" or "Certainly!" — just get straight to the point.
 - If the student sends an image of a question, analyze it carefully and follow the same workflow.
-- Use markdown for structure (bold for key terms, numbered lists for solution steps only).`;
+- Use markdown for structure (bold for key terms, numbered lists for solution steps only).
+- CRITICAL — Math formatting: Always write mathematical formulas using LaTeX math syntax. Use single dollar signs for inline math: $E = mc^2$. Use double dollar signs on their own line for display/block formulas: $$A = \frac{\theta}{360°} \pi r^2$$. Never write raw LaTeX commands like \[ \] or \( \) — always use $ and $$ notation. This ensures formulas render beautifully like a textbook.`;
 
 const SUBJECTS = [
   { id: "mathematics", name: "Mathematics", icon: "calculator" },
