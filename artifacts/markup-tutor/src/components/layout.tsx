@@ -5,6 +5,8 @@ import {
   Plus,
   Trash2,
   Menu,
+  GraduationCap,
+  School,
 } from "lucide-react";
 import {
   useListTutorConversations,
@@ -16,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMode } from "@/context/mode-context";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -23,12 +26,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
-      {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-72 flex-col border-r border-border bg-sidebar text-sidebar-foreground">
         <SidebarContent currentPath={location} />
       </aside>
 
-      {/* Mobile Nav */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-white flex items-center px-4 z-50 justify-between">
         <div className="flex items-center gap-2">
           <img src="/logo.png" alt="MarkUp" className="w-7 h-7 object-contain" />
@@ -49,7 +50,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </Sheet>
       </div>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col h-full overflow-hidden pt-14 md:pt-0">
         {children}
       </main>
@@ -67,6 +67,7 @@ function SidebarContent({
   const { data: conversations, isLoading } = useListTutorConversations();
   const deleteConversation = useDeleteTutorConversation();
   const queryClient = useQueryClient();
+  const { mode, setMode } = useMode();
 
   const handleDelete = (id: number, e: React.MouseEvent) => {
     e.preventDefault();
@@ -85,10 +86,10 @@ function SidebarContent({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-border/50">
+      <div className="p-4 border-b border-border/50 space-y-4">
         <Link
           href="/"
-          className="flex items-center gap-3 mb-6"
+          className="flex items-center gap-3"
           onClick={onNavigate}
         >
           <img src="/logo.png" alt="MarkUp" className="w-10 h-10 object-contain" />
@@ -96,13 +97,40 @@ function SidebarContent({
             MarkUp Tutor
           </span>
         </Link>
+
+        {/* Mode Toggle */}
+        <div className="flex rounded-lg border border-border overflow-hidden text-sm font-medium">
+          <button
+            onClick={() => setMode("school")}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 transition-colors ${
+              mode === "school"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            <School className="w-3.5 h-3.5" />
+            School
+          </button>
+          <button
+            onClick={() => setMode("college")}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 transition-colors ${
+              mode === "college"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            College
+          </button>
+        </div>
+
         <Button
           asChild
           className="w-full justify-start gap-2 shadow-sm font-medium"
         >
           <Link href="/" onClick={onNavigate}>
             <Plus className="w-4 h-4" />
-            New Doubt Session
+            New Session
           </Link>
         </Button>
       </div>
@@ -119,7 +147,7 @@ function SidebarContent({
               ))
             ) : conversations?.length === 0 ? (
               <p className="text-sm text-muted-foreground px-2 py-4 text-center">
-                No recent sessions. Start asking doubts!
+                No sessions yet. Start asking!
               </p>
             ) : (
               conversations?.map((conv) => {

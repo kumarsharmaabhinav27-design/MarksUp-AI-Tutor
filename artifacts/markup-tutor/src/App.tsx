@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Chat from "@/pages/chat";
 import { SplashScreen } from "@/components/splash-screen";
+import { ModeProvider } from "@/context/mode-context";
 
 const queryClient = new QueryClient();
 
@@ -26,11 +27,13 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
+        <ModeProvider>
+          {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </ModeProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

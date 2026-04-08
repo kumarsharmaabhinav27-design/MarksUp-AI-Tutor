@@ -2,12 +2,14 @@ import { useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListTutorMessagesQueryKey } from "@workspace/api-client-react";
 import type { TutorMessage } from "@workspace/api-client-react";
+import { useMode } from "@/context/mode-context";
 
 export function useChatStream(conversationId: number) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamedContent, setStreamedContent] = useState("");
   const [currentPhase, setCurrentPhase] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { mode } = useMode();
 
   const sendMessage = useCallback(
     async (content: string, imageBase64?: string) => {
@@ -17,7 +19,6 @@ export function useChatStream(conversationId: number) {
 
       const queryKey = getListTutorMessagesQueryKey(conversationId);
 
-      // Optimistic user message
       const tempUserMessage: TutorMessage = {
         id: Date.now(),
         conversationId,
@@ -38,7 +39,7 @@ export function useChatStream(conversationId: number) {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content, imageBase64 }),
+            body: JSON.stringify({ content, imageBase64, mode }),
           }
         );
 
@@ -79,7 +80,6 @@ export function useChatStream(conversationId: number) {
           }
         }
 
-        // Add final assistant message to cache
         const finalAssistantMessage: TutorMessage = {
           id: Date.now() + 1,
           conversationId,
@@ -101,7 +101,7 @@ export function useChatStream(conversationId: number) {
         setCurrentPhase(null);
       }
     },
-    [conversationId, queryClient]
+    [conversationId, queryClient, mode]
   );
 
   return { sendMessage, isStreaming, streamedContent, currentPhase };
