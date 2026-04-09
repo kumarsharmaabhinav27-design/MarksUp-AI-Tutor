@@ -202,6 +202,7 @@ router.post("/tutor/conversations/:id/messages", async (req, res): Promise<void>
   const userContent = parsed.data.content;
   const imageBase64 = parsed.data.imageBase64;
   const tutorMode: "school" | "college" = req.body.mode === "college" ? "college" : "school";
+  const chatStyle: "professional" | "friendly" = req.body.chatStyle === "friendly" ? "friendly" : "professional";
   const isShowMeHow = userContent.trim().toLowerCase() === "show me how";
 
   await db.insert(messages).values({
@@ -246,9 +247,29 @@ DOUBT SOLVER (MODE 2) ADAPTATION for College:
 - The EXAMINER SECRET should reference what professors/examiners look for in university answer sheets, not just board exams.
 - The FULL SOLUTION should match the format expected in university answer sheets — include all steps, diagrams described in text, derivations, and final answers with proper units/notation.`;
 
-  const systemPrompt = tutorMode === "college"
+  const STYLE_EXTENSION = chatStyle === "professional" ? `
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTIVE CHAT STYLE: PROFESSIONAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Always respond in formal, precise English regardless of how the student types.
+- Use correct technical terminology. Be thorough and structured.
+- No casual Hinglish, no slang. Write like a knowledgeable senior who respects the student's time.
+- Language rule: Even if the student writes in Hinglish or Hindi, ALWAYS reply in English.
+- Tone: Confident, sharp, respectful. Like a mentor in a professional setting.` : `
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTIVE CHAT STYLE: FRIENDLY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- CRITICAL language rule: Mirror the student's language exactly. If they write in English, reply in English. If they write in Hinglish (mix of Hindi and English), reply in Hinglish. If they write mostly in Hindi, reply in Hinglish.
+- Be casual, warm, and bro-like. Use "yaar", "dekh", "soch", "bilkul", "samajh" naturally in Hinglish replies.
+- Use analogies from everyday Indian life — cricket, Bollywood, chai, traffic — whatever makes the concept click.
+- It is okay to be a little funny or use light humor. The goal is to make the student feel zero pressure.
+- Even in friendly mode, answers must be accurate and exam-focused. Just the delivery is casual.`;
+
+  const systemPrompt = (tutorMode === "college"
     ? TUTOR_SYSTEM_PROMPT + COLLEGE_MODE_EXTENSION
-    : TUTOR_SYSTEM_PROMPT;
+    : TUTOR_SYSTEM_PROMPT) + STYLE_EXTENSION;
 
   const chatMessages: Array<{ role: "system" | "user" | "assistant"; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [
     { role: "system", content: systemPrompt },

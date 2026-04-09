@@ -4,6 +4,8 @@ import { getListTutorMessagesQueryKey } from "@workspace/api-client-react";
 import type { TutorMessage } from "@workspace/api-client-react";
 import { useMode } from "@/context/mode-context";
 
+export type ChatStyle = "professional" | "friendly";
+
 export function useChatStream(conversationId: number) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamedContent, setStreamedContent] = useState("");
@@ -12,7 +14,7 @@ export function useChatStream(conversationId: number) {
   const { mode } = useMode();
 
   const sendMessage = useCallback(
-    async (content: string, imageBase64?: string) => {
+    async (content: string, chatStyle: ChatStyle, imageBase64?: string) => {
       setIsStreaming(true);
       setStreamedContent("");
       setCurrentPhase(null);
@@ -39,7 +41,7 @@ export function useChatStream(conversationId: number) {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content, imageBase64, mode }),
+            body: JSON.stringify({ content, imageBase64, mode, chatStyle }),
           }
         );
 
